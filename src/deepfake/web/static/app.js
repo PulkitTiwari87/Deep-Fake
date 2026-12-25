@@ -15,15 +15,22 @@ function el(tag, props = {}, ...kids) {
 const fill = (id, nodes) => $(id).replaceChildren(...nodes);
 const facts = (id, pairs) => fill(id, pairs.map(([k, v]) => el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v }))));
 
+// A static host serves this page with no analysis server behind it: say so instead of offering an upload.
+function showcase() {
+  $("intake").hidden = true;
+  $("showcase").hidden = false;
+  document.querySelector(".cta").hidden = true;
+}
+
 let system = null;
-fetch("/api/system").then((r) => r.json()).then((s) => {
+fetch("/api/system").then((r) => (r.status === 404 ? showcase() : r.json().then((s) => {
   system = s;
   const missing = s.expected.filter((m) => !s.analyzers.includes(m) && m !== "temporal");
   const notes = [];
   if (missing.length) notes.push(`Not installed: ${missing.map(name).join(", ")}.`);
   if (!s.calibration) notes.push("No validation calibration is installed, so every assessment will be Uncertain.");
   $("system-note").textContent = notes.join(" ");
-}).catch(() => { $("system-note").textContent = "The analysis server is not responding."; });
+}))).catch(() => { $("system-note").textContent = "The analysis server is not responding."; });
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const scrollToEl = (e) => e.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });

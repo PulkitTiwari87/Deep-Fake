@@ -77,6 +77,8 @@ h3 { font-size: 1.05rem; font-weight: 600; margin: 0.75rem 0 0.35rem; color: var
 .drop-title { font-size: 1.35rem; font-weight: 600; color: var(--bright); }
 .note { margin: 0.75rem 0 0.25rem; }
 .note:empty { display: none; }
+.showcase { display: grid; gap: 0.5rem; justify-items: center; padding: 1.5rem 1.25rem; }
+.showcase p { margin: 0; max-width: 46ch; }
 
 .btn { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.3rem 0.35rem 0.3rem 1.25rem;
   border: 1px solid var(--hair); border-radius: 3rem; background: transparent; color: var(--bright) !important;
