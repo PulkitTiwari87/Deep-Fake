@@ -48,22 +48,29 @@ python -m venv .venv
 
 ### Model files
 
-Weights are not in git. A model that is missing is simply not run, and the report says so.
+Weights are not in git. Download the trained face and voice models from the GitHub release (about 126 MB):
 
-`configs/calibration.yaml` is bound to the exact weight files by their hashes. To train them again from the dataset
-`rashikasehgal/realitics-fakeavceleb-2000`:
+```powershell
+.venv\Scripts\python scripts\download_models.py
+```
+
+Then the lip-sync model (about 200 MB, needs git):
+
+```powershell
+.venv\Scripts\python scripts\setup_lipsync.py
+```
+
+All of these weights are for **research and non-commercial use only**: the face and voice models were trained on
+FakeAVCeleb, and lip-sync is Wav2Lip's. A model that is missing is simply not run, and the report says so.
+
+`configs/calibration.yaml` is bound to the exact weight files by their hashes. To train the face and voice models
+again from the dataset `rashikasehgal/realitics-fakeavceleb-2000`:
 
 1. Face models: save `nets.DeepfakeXception(pretrained=True).state_dict()` as `models/xception_ft.pt` (the ImageNet
    starting point), then call `train_visual.train(rows, models_dir, out_dir)` from `kaggle/train_visual.py` on a GPU.
    Copy its `xception_favc.pt` and `bilstm_favc.pt` to `models/xception_ft.pt` and `models/bilstm.pt`.
 2. Voice model: run `kaggle/train_audio.py` and copy `audio_cnn_v4.pt` to `models/audio_cnn.pt`.
 3. Run `kaggle/evaluate.py` with `DEEPFAKE_LIPSYNC=0` and use the `calibration.yaml` it writes.
-
-Lip-sync model (research and non-commercial use only):
-
-```powershell
-.venv\Scripts\python scripts\setup_lipsync.py
-```
 
 `scripts/prepare_models.py` converts the original author's notebook exports, if you have them. It overwrites the
 files above, and the calibration then no longer matches.
