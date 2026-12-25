@@ -1,0 +1,34 @@
+# Written by kaggle/train_audio.py from the VALIDATION split. Do not edit by hand.
+frozen: true
+source: 'rashikasehgal/realitics-fakeavceleb-2000 validation split; visual model: retrained on the FakeAVCeleb train split (in-domain); voice model: retrained with symmetric augmentation'
+caveat: Calibrated on FakeAVCeleb talking-face clips only. Behaviour on other kinds of video is barely tested, and false alarms are possible.
+checkpoints:
+  xception_ft.pt: 90192ad01c151746
+  bilstm.pt: 25c02b4be2eda5cc
+  audio_cnn.pt: c2e84510a9b7e4c4
+audio_preprocessing: 'v2: chunk rms -20 dBFS, noise floor 60 dB below, mel top_db 80'
+modalities:
+  visual:
+    a: 13.6898023399161
+    b: -7.494516385844113
+    fake_threshold: 0.0017718840807570454
+    real_threshold: 0.0017718840807570454
+    gate: true
+    val_auc: 0.9999
+    n_val: 300
+  visual_temporal:
+    a: 14.09953878059238
+    b: -9.060082211243637
+    fake_threshold: 0.00011945717871704708
+    real_threshold: 0.00011945717871704708
+    gate: true
+    val_auc: 0.9997
+    n_val: 300
+  audio:
+    a: 14.749910381628544
+    b: -7.532980356674258
+    fake_threshold: 0.5488169029545603
+    real_threshold: 0.5488169029545603
+    gate: true
+    val_auc: 0.9968
+    n_val: 300

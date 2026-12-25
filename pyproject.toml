@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deepfake"
+version = "0.0.1"
+description = "Explainable multimodal deepfake detection"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2",
+  "pyyaml",
+  "numpy",
+]
+
+[project.optional-dependencies]
+ml = ["torch", "torchvision", "torchaudio", "timm", "opencv-python-headless<5", "librosa", "scipy",
+      "scikit-learn", "pillow", "requests", "tqdm"]   # plus: pip install --no-deps facenet-pytorch
+api = ["fastapi", "uvicorn", "python-multipart"]
+dev = ["pytest", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"deepfake.web" = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

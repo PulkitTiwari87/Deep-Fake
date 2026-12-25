@@ -1,0 +1,17 @@
+# local environment and build output
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# videos uploaded to the app and their reports
+work/
+
+# model weights and third-party code: large, and research / non-commercial licences
+models/*
+!models/README.md
+third_party/
+
+# local tool settings
+.claude/
+.superlite/

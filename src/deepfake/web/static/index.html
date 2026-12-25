@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020617">
+<title>DeepFake · Video forensics</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="#main">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v6M22 12h-6M12 22v-6M2 12h6"/></svg>
+    DeepFake
+  </a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#performance">Measured results</a>
+  </nav>
+  <button type="button" id="again" class="btn" hidden>New analysis<span class="orb" aria-hidden="true">&#8599;</span></button>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="lamp" aria-hidden="true"><i class="cone"></i><i class="glow"></i><i class="bar"></i></div>
+    <div id="sparks" class="sparks" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <p class="eyebrow">Video forensics &middot; runs on your machine</p>
+      <h1 id="hero-title">Put every video<br>under the light.</h1>
+      <p class="lead">Face, voice and lip movement are each examined on their own, then weighed together. When the
+        evidence is thin or conflicting, you are told it is <strong>Uncertain</strong>.</p>
+    </div>
+
+    <div class="console panel">
+      <div id="intake">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".mp4,.mov,.avi,.mkv,.webm,video/*">
+          <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10m0 0-8 8m8-8 8 8M9 30v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6"/></svg>
+          <span class="drop-title">Drop a video here</span>
+          <span class="muted">MP4, MOV, AVI, MKV or WebM. It never leaves this computer.</span>
+          <span class="btn solid" aria-hidden="true">Choose a file<span class="orb">&#8599;</span></span>
+        </label>
+        <p id="system-note" class="muted note"></p>
+      </div>
+
+      <div id="progress" hidden aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="progress-text">Uploading</p>
+        <ol class="steps">
+          <li data-step="upload">Upload</li>
+          <li data-step="queued">Queue</li>
+          <li data-step="running">Analysis</li>
+          <li data-step="done">Report</li>
+        </ol>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </div>
+
+    <ul class="chips" aria-label="What is examined">
+      <li>Face</li><li>Face over time</li><li>Voice</li><li>Lip-sync</li>
+    </ul>
+  </section>
+
+  <div id="report" hidden>
+    <section class="verdict panel" aria-labelledby="verdict-title">
+      <div>
+        <h2 id="verdict-title" class="eyebrow">Overall assessment</h2>
+        <p id="verdict" class="badge" tabindex="-1"></p>
+        <p id="verdict-note"></p>
+        <ul id="verdict-reasons" class="reasons"></ul>
+      </div>
+      <p class="muted">This is a model-based assessment of specific traces. It is not proof, and the scores are not
+        the probability that the video was manipulated.</p>
+    </section>
+
+    <section class="panel overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Video</h2>
+      <video id="player" controls preload="metadata"></video>
+      <dl id="facts"></dl>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <section class="panel modalities" aria-labelledby="modalities-title">
+      <h2 id="modalities-title">Results by modality</h2>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section class="panel wide" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Evidence timeline</h2>
+      <p class="muted">Each mark is a measurement. Taller marks are higher model scores; outlined marks with a flag
+        crossed the threshold set for whole clips, so a single flag does not decide the assessment. Select a mark to jump the video there.</p>
+      <div id="timeline"></div>
+      <p id="mark-detail" class="muted" aria-live="polite"></p>
+    </section>
+
+    <section class="panel explain" aria-labelledby="explain-title">
+      <h2 id="explain-title">Explanation</h2>
+      <h3>What was measured</h3>
+      <ul id="findings" class="statements"></ul>
+      <details><summary>How to read these measurements</summary><ul id="background" class="statements"></ul></details>
+      <details><summary>Limitations</summary><ul id="limitations" class="statements"></ul></details>
+      <details><summary>Related research</summary>
+        <p class="muted">Context from published papers. It never changes a score or the assessment.</p>
+        <ul id="research" class="statements"></ul>
+        <ol id="citations" class="citations"></ol>
+      </details>
+    </section>
+
+    <section class="panel technical" aria-labelledby="tech-title">
+      <h2 id="tech-title">Technical analysis</h2>
+      <details><summary>Calibration and thresholds</summary><div id="calibration" class="scroll"></div></details>
+      <details><summary>Segment scores</summary><div id="series" class="scroll"></div></details>
+      <details><summary>Run details</summary><dl id="run"></dl></details>
+      <p class="actions"><a id="dl-json" class="btn solid">Download JSON<span class="orb" aria-hidden="true">&#8595;</span></a>
+        <a id="dl-html" class="btn">Download HTML<span class="orb" aria-hidden="true">&#8595;</span></a></p>
+    </section>
+  </div>
+
+  <div class="marquee" aria-label="Under the hood">
+    <div class="belt">
+      <ul><li>Xception face model</li><li>BiLSTM over time</li><li>Audio CNN</li><li>SyncNet lip-sync</li><li>Validation calibration</li><li>Timestamped evidence</li><li>JSON and HTML reports</li></ul>
+      <ul aria-hidden="true"><li>Xception face model</li><li>BiLSTM over time</li><li>Audio CNN</li><li>SyncNet lip-sync</li><li>Validation calibration</li><li>Timestamped evidence</li><li>JSON and HTML reports</li></ul>
+    </div>
+  </div>
+
+  <section id="how" class="band reveal" aria-labelledby="how-title">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title">Four witnesses, one careful judgement.</h2>
+    <div class="bento">
+      <article class="panel lg">
+        <div class="viz scan" aria-hidden="true"><i></i></div>
+        <span class="index">01</span>
+        <h3>The face</h3>
+        <p>Face crops are scored frame by frame, then followed over time to catch changes a single still would hide.</p>
+      </article>
+      <article class="panel sm">
+        <div class="viz wave" data-bars="36" aria-hidden="true"></div>
+        <span class="index">02</span>
+        <h3>The voice</h3>
+        <p>The audio is checked for traces of synthetic speech. It does not identify the speaker, and clips under 3 seconds cannot vote.</p>
+      </article>
+      <article class="panel sm">
+        <div class="viz lips" aria-hidden="true"><div class="wave" data-bars="28"></div><div class="wave" data-bars="28"></div></div>
+        <span class="index">03</span>
+        <h3>The lips</h3>
+        <p>Mouth movement is compared with the sound. It is shown in reports but is not yet strong enough to vote.</p>
+      </article>
+      <article class="panel lg">
+        <div class="viz outcomes" aria-hidden="true"><span class="LIKELY_FAKE">&#9650; Likely fake</span><span class="LIKELY_REAL">&#9679; Likely real</span><span class="UNCERTAIN">&#9670; Uncertain</span></div>
+        <span class="index">04</span>
+        <h3>The verdict</h3>
+        <p>One reliable analysis over its threshold means <strong>Likely fake</strong>. <strong>Likely real</strong>
+          needs a usable face and voice with nothing suspicious. Everything else is <strong>Uncertain</strong>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="performance" class="band reveal" aria-labelledby="perf-title">
+    <p class="eyebrow">Measured results</p>
+    <h2 id="perf-title">Numbers, with their caveats.</h2>
+    <div class="stats">
+      <article class="panel">
+        <h3>Face only</h3>
+        <p class="figure"><b data-count="0.815">0.815</b> <span>AUC</span></p>
+        <p>67.4% of fakes flagged<br>5.4% of genuine clips wrongly flagged</p>
+      </article>
+      <article class="panel">
+        <h3>Face + face over time</h3>
+        <p class="figure"><b data-count="0.815">0.815</b> <span>AUC</span></p>
+        <p>67.4% of fakes flagged<br>4.1% of genuine clips wrongly flagged</p>
+      </article>
+      <article class="panel">
+        <h3>With voice</h3>
+        <p class="figure"><b data-count="0.997">0.997</b> <span>AUC</span></p>
+        <p>98.7% of fakes flagged<br>8.1% of genuine clips wrongly flagged</p>
+      </article>
+    </div>
+    <p class="muted caveat">Measured on the identity-disjoint FakeAVCeleb test split, from the same dataset the face models
+      were trained on. The voice gain is the least trustworthy: on 600 outside speech clips the voice model performed at
+      chance (AUC 0.467). <strong>On ordinary video the tool is far less reliable:</strong> in a check on 10 YouTube
+      clips, 4 of 5 deepfakes were flagged, but so were 3 of 5 genuine clips (two by the face models, one by the voice).</p>
+  </section>
+
+  <section class="band reveal faq" aria-labelledby="faq-title">
+    <p class="eyebrow">Questions</p>
+    <h2 id="faq-title">Before you trust a verdict.</h2>
+    <div class="panel">
+      <details><summary>Is my video uploaded anywhere?</summary><p>It is analyzed by a server on your own computer. An optional AI-written explanation, off by default, sends measurement text to a service you configure.</p></details>
+      <details><summary>Which files can I use?</summary><p>MP4, MOV, AVI, MKV or WebM, up to 500 MB and 10 minutes.</p></details>
+      <details><summary>What does Uncertain mean?</summary><p>The evidence was missing, weak or conflicting. It is not a soft yes or no.</p></details>
+      <details><summary>Is a verdict proof?</summary><p>No. It is what specific models measured, and it applies best to talking-face clips like the ones they were evaluated on.</p></details>
+      <details><summary>Why does it say a model is not installed?</summary><p>Model weights are not part of the code. A missing model is not run, and the report says so. See the README for setup.</p></details>
+    </div>
+  </section>
+
+  <section class="band reveal cta" aria-labelledby="cta-title">
+    <h2 id="cta-title">Unsure about a clip?</h2>
+    <button type="button" id="cta" class="btn solid">Choose a video<span class="orb" aria-hidden="true">&#8599;</span></button>
+  </section>
+
+  <footer>
+    <p class="wordmark" aria-hidden="true">DeepFake</p>
+    <p>DeepFake reports what specific models measured. It is evidence to weigh, not proof.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Written by kaggle/evaluate.py from the VALIDATION split (Kaggle run). Do not edit the numbers or hashes by hand.
+frozen: true
+source: rashikasehgal/realitics-fakeavceleb-2000 validation split; face models trained on the FakeAVCeleb train split from ImageNet Xception (in-domain); voice model trained on the same split with symmetric augmentation
+caveat: 'Calibrated on FakeAVCeleb talking-face clips only. In a check on 10 YouTube clips, 3 of 5 genuine ones were wrongly called LIKELY_FAKE, and the voice model was at chance on outside speech. Do not treat a verdict on ordinary video as evidence on its own.'
+checkpoints:
+  xception_ft.pt: 3b2be616f711b7ba
+  bilstm.pt: 883eb4694b563bc6
+  audio_cnn.pt: c2e84510a9b7e4c4
+audio_preprocessing: 'v2: chunk rms -20 dBFS, noise floor 60 dB below, mel top_db 80'
+modalities:
+  visual:
+    a: 13.508383644774066
+    b: -7.85478103536696
+    fake_threshold: 0.0037476053341355016
+    real_threshold: 0.0037476053341355016
+    gate: true
+    val_auc: 0.9999
+    n_val: 300
+  visual_temporal:
+    a: 14.101395790564117
+    b: -9.066324675354522
+    fake_threshold: 0.00011751050552682178
+    real_threshold: 0.00011751050552682178
+    gate: true
+    val_auc: 0.9996
+    n_val: 300
+  audio:
+    a: 14.778085558610211
+    b: -7.529049599086057
+    fake_threshold: 0.5534415962136898
+    real_threshold: 0.5534415962136898
+    gate: true
+    val_auc: 0.9967
+    n_val: 297

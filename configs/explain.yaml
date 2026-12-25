@@ -1,0 +1,15 @@
+# Explanation layer config. Swap components by name; no code changes needed.
+kb_dir: knowledge_base
+templates: configs/explain_templates.yaml
+retriever:
+  name: keyword        # registered in deepfake.explain.retriever.RETRIEVERS
+  top_k_per_evidence: 2
+generator:
+  name: template       # registered in deepfake.explain.generator.GENERATORS
+research:            # research-paper context (optional; remove this section to disable)
+  claims: research_data/research_claims.jsonl
+  strength: research_data/research_claim_strength.json   # source-strength basis per claim (optional)
+  max_support: 3
+  max_limitation: 3
+verifier:
+  banned_phrases: ["is fake", "is real", "proves", "definitely", "certainly", "guaranteed"]
